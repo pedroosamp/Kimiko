@@ -14,6 +14,10 @@ Kimiko is a Discord bot developed with `discord.py` that offers various useful c
 - **Fun Commands:**
   - `coin`: Toss a coin.
   - `roll`: Roll a dice.
+  
+- **Admin Commands:**
+  - `clear`: Clear a specified number of messages from a channel.
+  - `say`: Repeats the users text
 
 ## AI Features
 
