@@ -21,7 +21,7 @@ class KimikoOpenAI:
             return False
 
     async def ask_kimiko(self, message, reply = ""):
-        message_ = message.content if reply else message.content.split(" ", 1)[1]
+        message_ = message.content.strip() if reply else message.content.split(" ", 1)[1].strip()
         if reply != "": save_message(message, "assistant", reply)
 
         async with message.channel.typing():
@@ -29,6 +29,13 @@ class KimikoOpenAI:
                 "role": "user",
                 "content": f"[User: {message.author.name}] (message: {message_})"
             }]
+
+            moderation = await self.client.moderations.create(
+                model="omni-moderation-latest",
+                input=message_
+            )
+            if moderation.results[0].flagged:
+                return "Your message has been blocked by auto-moderation."
 
             response = await self.client.responses.create(
                 model=OPENAI_MODEL,
