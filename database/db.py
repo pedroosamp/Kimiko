@@ -14,6 +14,9 @@ def save_message(message, role: str, content: str, username: str = None):
       db.add(conversation)
       db.flush()
 
+    if content == get_channel_history(conversation.id, 1)[0].get("content"):
+      return conversation.id
+
     message = Messages(
       conversation_id = conversation.id,
       role = role,
@@ -26,10 +29,10 @@ def save_message(message, role: str, content: str, username: str = None):
 
     return conversation.id
 
-def get_channel_history(conversation_id: int):
+def get_channel_history(conversation_id: int, history_limit: int):
   history = []
   with SessionLocal() as db:
-    for message in db.query(Messages).filter(Messages.conversation_id == conversation_id).order_by(Messages.id.desc()).limit(20).all():
+    for message in db.query(Messages).filter(Messages.conversation_id == conversation_id).order_by(Messages.id.desc()).limit(history_limit).all():
       history.append({
         "role": message.role,
         "content": f"[User: {message.username}] (message: {message.content})" if message.role == "user" and message.username != None else message.content

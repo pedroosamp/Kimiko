@@ -44,6 +44,7 @@ Example: `@your_bot Hello world`
    token=BOT_TOKEN (how to create an app: https://docs.discord.com/developers/quick-start/getting-started#step-1-creating-an-app)
    prefix=BOT_PREFIX (used to chat commands: ".help")
 
+   history_limit=20 (for each -> 20 for user, 20 for assistant -> 40 total)
    openai_api_key=sk-...(empty if you don't want to use)
    openai_model=gpt-6-luna
    ```
