@@ -43,3 +43,8 @@ def get_channel_history(conversation_id: int, history_limit: int):
       })
   return history[::-1]
 
+def get_conversation_id_by_channel_id(channel_id: int):
+  with SessionLocal() as db:
+    conversation = db.query(Conversations).filter(Conversations.channel_id == channel_id).first()
+    return conversation.id
+

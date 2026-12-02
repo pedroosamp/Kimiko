@@ -1,7 +1,7 @@
 from openai import AsyncOpenAI, AuthenticationError
 
 from config import OPENAI_API_KEY, OPENAI_MODEL, INSTRUCTIONS, HISTORY_LIMIT
-from database.db import get_channel_history, save_message
+from database.db import get_channel_history, save_message, get_conversation_id_by_channel_id
 
 class KimikoOpenAI:
     def __init__(self):
@@ -24,13 +24,18 @@ class KimikoOpenAI:
         message_ = message.content if reply else message.content.split(" ", 1)[1]
         if reply != "": save_message(message, "assistant", reply)
 
-        user_message = save_message(message, "user", message_.strip(), message.author.name)
         async with message.channel.typing():
+            user_message = [{
+                "role": "user",
+                "content": f"[User: {message.author.name}] (message: {message_})"
+            }]
+
             response = await self.client.responses.create(
                 model=OPENAI_MODEL,
                 instructions=INSTRUCTIONS,
-                input=get_channel_history(user_message, HISTORY_LIMIT*2),
+                input=get_channel_history(get_conversation_id_by_channel_id(message.channel.id), HISTORY_LIMIT*2) + user_message,
             )
+            save_message(message, "user", message_.strip(), message.author.name)
             save_message(message, "assistant", response.output_text)
 
         return response.output_text
