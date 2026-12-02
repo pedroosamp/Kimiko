@@ -14,8 +14,12 @@ def save_message(message, role: str, content: str, username: str = None):
       db.add(conversation)
       db.flush()
 
-    if content == get_channel_history(conversation.id, 1)[0].get("content"):
-      return conversation.id
+    last_message = get_channel_history(conversation.id, 1)
+    if last_message:
+      if isinstance(last_message, list) and len(last_message) > 0:
+        last_message = last_message[0]
+      if content == last_message.get("content"):
+        return conversation.id
 
     message = Messages(
       conversation_id = conversation.id,
