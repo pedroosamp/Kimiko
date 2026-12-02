@@ -30,11 +30,11 @@ class KimikoOpenAI:
                 "content": f"[User: {message.author.name}] (message: {message_})"
             }]
 
-            moderation = await self.client.moderations.create(
+            input_moderation = await self.client.moderations.create(
                 model="omni-moderation-latest",
                 input=message_
             )
-            if moderation.results[0].flagged:
+            if input_moderation.results[0].flagged:
                 return "Your message has been blocked by auto-moderation."
 
             response = await self.client.responses.create(
@@ -42,6 +42,14 @@ class KimikoOpenAI:
                 instructions=INSTRUCTIONS,
                 input=get_channel_history(get_conversation_id_by_channel_id(message.channel.id), HISTORY_LIMIT*2) + user_message,
             )
+
+            output_moderation = await self.client.moderations.create(
+                model="omni-moderation-latest",
+                input=response.output_text
+            )
+            if output_moderation.results[0].flagged:
+                return "Kimiko's message has been blocked by auto-moderation."
+            
             save_message(message, "user", message_.strip(), message.author.name)
             save_message(message, "assistant", response.output_text)
 
